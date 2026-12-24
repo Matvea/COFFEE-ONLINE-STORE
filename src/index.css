@@ -3,6 +3,8 @@
   --muted: #9d9d9d;
   --secondary: #4f4f4f;
   --light: #ececee;
+  --control-line: #b7bfbc;
+  --control-outline: inset 0 0 0 1px var(--control-line);
   --paper: #fff;
   --bg: #f5f5f5;
   --accent: #005c4b;
@@ -108,6 +110,15 @@ input:is([type='checkbox'], [type='radio']) {
   flex: none;
   width: 24px;
   height: 24px;
+}
+input:is([type='checkbox'], [type='radio']):not(:checked) {
+  border: 1px solid #868f8c;
+}
+input:is([type='checkbox'], [type='radio']):enabled:hover {
+  border-color: var(--accent);
+}
+input:is([type='checkbox'], [type='radio']):focus-visible {
+  outline-offset: 2px;
 }
 input:is([type='checkbox'], [type='radio']):checked {
   background: var(--accent) url(../design/assets/4860dcdfc24ed94b.svg) center no-repeat;

@@ -38,6 +38,13 @@
   font-size: 16px;
   line-height: 1;
 }
+.agree label {
+  cursor: pointer;
+}
+.agree button:hover,
+.agree label:hover {
+  color: var(--accent);
+}
 .agree button {
   text-decoration: underline;
   -webkit-text-decoration-color: var(--muted);

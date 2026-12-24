@@ -21,6 +21,7 @@
 .field input,
 .wide textarea,
 .promo input {
+  box-shadow: var(--control-outline);
   height: var(--input);
   background: var(--bg);
   width: 100%;
