@@ -1,0 +1,150 @@
+.header,
+.title {
+  background: #fff;
+}
+.bar {
+  box-shadow: inset 0 -1px var(--light);
+}
+.bar nav,
+.title > div,
+.footer > div {
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  display: flex;
+}
+.bar nav {
+  height: 96px;
+}
+.logo {
+  white-space: nowrap;
+  flex: none;
+  justify-items: center;
+  gap: 2px;
+  width: 84px;
+  margin-right: auto;
+  font-size: 12px;
+  line-height: 1;
+  display: grid;
+}
+.logo img {
+  width: 74.213px;
+  height: 49.702px;
+}
+.search,
+.cart {
+  box-shadow: var(--control-outline);
+  background: var(--bg);
+  border-radius: var(--small);
+  align-items: center;
+  height: 44px;
+  display: flex;
+}
+.search {
+  --search-padding: 16px;
+  width: 292px;
+  min-width: 0;
+}
+.search input {
+  flex: 1;
+  height: 100%;
+  padding-left: var(--search-padding);
+  border-radius: inherit;
+}
+.search button {
+  height: 100%;
+  padding: 0 var(--search-padding) 0 8px;
+  border-radius: inherit;
+}
+.search:hover,
+.cart:hover {
+  box-shadow: inset 0 0 0 1px var(--muted);
+}
+.search input::-webkit-search-cancel-button {
+  display: none;
+}
+.search:focus-within {
+  box-shadow: inset 0 0 0 1px var(--accent);
+}
+.search input:focus {
+  outline: none;
+}
+.cart {
+  flex: none;
+  justify-content: center;
+  width: 44px;
+  position: relative;
+}
+.counter {
+  background: var(--accent);
+  color: #fff;
+  text-align: center;
+  border-radius: 10px;
+  min-width: 16px;
+  padding: 0 2px;
+  font-size: 10px;
+  font-weight: 600;
+  line-height: 16px;
+  position: absolute;
+  bottom: 4px;
+  right: 4px;
+}
+.title {
+  border-radius: 0 0 48px 48px;
+}
+.title > div {
+  flex-wrap: wrap;
+  padding-block: 64px;
+}
+.title span {
+  color: var(--light);
+  font-size: var(--title);
+  text-transform: uppercase;
+  font-weight: 700;
+  line-height: 1;
+}
+.footer {
+  color: var(--secondary);
+  background: #000;
+  padding-block: 24px;
+  font-size: 14px;
+  line-height: 1.2;
+}
+.footer > div > div {
+  border: 1px solid var(--ink);
+  border-radius: var(--small);
+  color: #fff;
+  padding: 14px 11px;
+  font:
+    800 24px/1 Unbounded,
+    sans-serif;
+}
+.footer span {
+  color: #88adff;
+}
+@media (width<=700px) {
+  .bar nav {
+    height: 80px;
+  }
+  .title {
+    border-radius: 0 0 24px 24px;
+  }
+  .title > div {
+    padding-block: 28px;
+  }
+  .title span {
+    color: var(--muted);
+    font-size: 20px;
+  }
+  .search {
+    --search-padding: 10px;
+  }
+  .footer > div {
+    text-align: center;
+    flex-direction: column;
+    gap: 16px;
+  }
+  .footer > div > div {
+    font-size: 18px;
+  }
+}

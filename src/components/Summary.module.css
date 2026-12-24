@@ -1,0 +1,75 @@
+.summary {
+  border-radius: var(--radius);
+  background: #fff;
+  min-width: 0;
+  overflow: hidden;
+}
+.body {
+  padding: 32px var(--gap);
+  gap: 32px;
+  display: grid;
+}
+.body h2,
+.rows p,
+.agree {
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+  display: flex;
+}
+.body h2 span,
+.rows strong {
+  white-space: nowrap;
+}
+.rows {
+  gap: 24px;
+  min-width: 0;
+  display: grid;
+}
+.rows p {
+  line-height: 24px;
+}
+.rows strong {
+  font-size: 20px;
+  font-weight: 600;
+}
+.agree {
+  justify-content: flex-start;
+  font-size: 16px;
+  line-height: 1;
+}
+.agree label {
+  cursor: pointer;
+}
+.agree button:hover,
+.agree label:hover {
+  color: var(--accent);
+}
+.agree button {
+  text-decoration: underline;
+  -webkit-text-decoration-color: var(--muted);
+  text-decoration-color: var(--muted);
+  text-align: left;
+}
+.terms {
+  margin-top: 12px;
+  font-size: 16px;
+}
+.summary > button {
+  border-radius: 0;
+  width: 100%;
+}
+@media (width<=500px) {
+  .body {
+    gap: 24px;
+    padding-block: 24px;
+  }
+  .rows {
+    gap: 16px;
+  }
+  .rows p,
+  .body h2 {
+    flex-wrap: wrap;
+    gap: 4px;
+  }
+}
