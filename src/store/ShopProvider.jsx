@@ -1,4 +1,4 @@
-import { useEffect, useReducer, useState } from 'react'
+import { useEffect, useReducer, useRef } from 'react'
 import { filters, productById } from '../api/catalog'
 import { ShopContext } from '../hooks/useShop'
 import { initialState, reducer } from './reducer'
@@ -6,12 +6,16 @@ import { saveStore } from './storage'
 
 export default function ShopProvider({ children }) {
   const [state, dispatch] = useReducer(reducer, null, initialState)
-  const [ids] = useState(() => [...new Set(state.cart.map((line) => line.id))])
+  const cartRef = useRef(state.cart)
+  useEffect(() => {
+    cartRef.current = state.cart
+  }, [state.cart])
   useEffect(() => {
     const controller = new AbortController()
     const { signal } = controller
     async function init() {
       try {
+        const ids = [...new Set(cartRef.current.map((line) => line.id))]
         const [options, pairs] = await Promise.all([
           filters(signal),
           Promise.all(ids.map(async (id) => [id, await productById(id, signal)])),
@@ -23,7 +27,7 @@ export default function ShopProvider({ children }) {
     }
     init()
     return () => controller.abort()
-  }, [ids, state.retry])
+  }, [state.retry, state.refresh])
   const { ready, cart, favorites, compare, split, gift, includeGift } = state
   useEffect(() => {
     if (ready && !saveStore({ cart, favorites, compare, split, gift, includeGift })) {

@@ -26,6 +26,7 @@ jobs:
       - run: npm run build
         env:
           VITE_API_URL: ${{ vars.VITE_API_URL }}
+          VITE_ORDERS_URL: ${{ vars.VITE_ORDERS_URL }}
       - uses: actions/upload-pages-artifact@v4
         with:
           path: dist

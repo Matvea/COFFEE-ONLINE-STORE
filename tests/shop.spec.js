@@ -41,13 +41,13 @@ function product(id, stock) {
 }
 
 async function setup(page) {
-  const state = { stock: 3, error: false, urls: [], issues: [] }
+  const state = { stock: 3, error: false, urls: [], issues: [], orders: [], failOrder: null }
   page.on('pageerror', (e) => state.issues.push(e.message))
   page.on('console', (m) => {
     if (['warning', 'error'].includes(m.type()) && !m.text().includes('Failed to load resource'))
       state.issues.push(m.text())
   })
-  await page.route('https://wl-it.ru/api/**', (route) => {
+  const onApi = (route) => {
     const url = new URL(route.request().url())
     const name = url.pathname.split('/').pop()
     if (name === 'coffee.png') return route.fulfill({ path: 'design/assets/bd50c27b96779e66.png' })
@@ -63,8 +63,52 @@ async function setup(page) {
         meta: { total: empty ? 0 : 2, page: n, pages: empty ? 0 : 2 },
       },
     })
+  }
+  await page.route('https://wl-it.ru/api/**', onApi)
+  await page.route('http://localhost:3000/api/**', onApi)
+  await page.route('http://localhost:3000/orders', (route) => {
+    const request = route.request()
+    state.orders.push({
+      key: request.headers()['idempotency-key'],
+      body: request.postDataJSON(),
+    })
+    if (state.failOrder === 'network') {
+      state.failOrder = null
+      return route.abort('failed')
+    }
+    if (state.failOrder === 409) {
+      state.failOrder = null
+      return route.fulfill({
+        status: 409,
+        json: { error: { message: 'Недостаточно товара на складе', code: 'INSUFFICIENT_STOCK' } },
+      })
+    }
+    return route.fulfill({ status: 201, json: { id: '1', total: 1338 } })
   })
   return state
+}
+
+async function fillCheckout(page) {
+  for (const [name, text] of Object.entries({
+    firstName: 'Иван',
+    lastName: 'Иванов',
+    phone: '+79991234567',
+    email: 'demo@example.org',
+    city: 'Алматы',
+    street: 'Тестовая',
+    house: '1',
+  })) {
+    await page.locator('[name=' + name + ']').fill(text)
+  }
+}
+
+async function goToCheckout(page) {
+  await page.goto('/')
+  await page.getByLabel(/В корзину/).first().click()
+  await page.getByRole('link', { name: /Корзина/ }).click()
+  await page.getByLabel('Согласен с условиями').check()
+  await page.getByRole('button', { name: 'Оформить заказ' }).click()
+  await expect(page).toHaveURL(/#\/checkout/)
 }
 
 test('Параметры запроса, подгрузка, ошибка API, пустой поиск из корзины', async ({ page }) => {
@@ -129,7 +173,7 @@ test('Восстановление выбора, общий запас, объе
   expect(state.issues).toEqual([])
 })
 
-test('Заказ на 320 px оставляет невыбранное, форма не отправляется', async ({ page }) => {
+test('Заказ на 320 px оставляет невыбранное и отправляется с Idempotency-Key', async ({ page }) => {
   const state = await setup(page)
   await page.setViewportSize({ width: 320, height: 750 })
   await page.goto('/#/checkout')
@@ -162,23 +206,18 @@ test('Заказ на 320 px оставляет невыбранное, форм
       !url.search
     )
       return
+    if (
+      request.method() === 'POST' &&
+      (url.pathname.endsWith('/orders') || url.href === 'http://localhost:3000/orders')
+    )
+      return
     requests.push(request.url())
   })
   await page.getByLabel('Согласен с условиями').uncheck()
   await submit.click()
   await expect(page.locator('[aria-invalid=true]')).toHaveCount(7)
   await expect(page.getByText('Подтвердите согласие с условиями')).toBeVisible()
-  for (const [name, text] of Object.entries({
-    firstName: 'Иван',
-    lastName: 'Иванов',
-    phone: '+79991234567',
-    email: 'demo@example.org',
-    city: 'Алматы',
-    street: 'Тестовая',
-    house: '1',
-  })) {
-    await page.locator('[name=' + name + ']').fill(text)
-  }
+  await fillCheckout(page)
   await page.getByLabel('Согласен с условиями').check()
   await page.getByLabel('Введите промокод').fill('BAD')
   await page.getByText('Применить').click()
@@ -190,9 +229,55 @@ test('Заказ на 320 px оставляет невыбранное, форм
   await submit.click()
   await expect(page.getByText('Спасибо за заказ!')).toBeVisible()
   expect(requests).toEqual([])
+  expect(state.orders).toHaveLength(1)
+  expect(state.orders[0].key).toMatch(/^[0-9a-f-]{36}$/)
+  expect(state.orders[0].body).toMatchObject({
+    delivery: 'center',
+    payment: 'card',
+    promoCode: 'TATTE10',
+    consent: true,
+    gift: { id: 10, weight: 250, warehouse: 'moscow', quantity: 1 },
+  })
+  expect(state.orders[0].body.customer).toMatchObject({ phone: '+79991234567', email: 'demo@example.org' })
+  expect(state.orders[0].body.items).toMatchObject([
+    { id: 1, weight: 250, warehouse: 'moscow', quantity: 1, selected: true },
+  ])
   const saved = await page.evaluate(() => localStorage.getItem('tatte:v1'))
   expect(saved).not.toMatch(/Иван|example|7999|Тестовая|price|stock/)
   expect(JSON.parse(saved).cart).toMatchObject([{ id: 2, selected: false }])
+  expect(state.issues).toEqual([])
+})
+
+test('При сетевой ошибке ключ идемпотентности сохраняется до успеха', async ({ page }) => {
+  const state = await setup(page)
+  await goToCheckout(page)
+  await fillCheckout(page)
+  const submitOrder = page.getByRole('button', { name: 'Оформить заказ' })
+
+  state.failOrder = 'network'
+  await submitOrder.click()
+  await expect(page.getByRole('alert')).toContainText('Не удалось оформить заказ')
+  await expect(page).toHaveURL(/#\/checkout/)
+  expect(state.orders).toHaveLength(1)
+  await submitOrder.click()
+  await expect(page.getByText('Спасибо за заказ!')).toBeVisible()
+  expect(state.orders).toHaveLength(2)
+  expect(state.orders[1].key).toBe(state.orders[0].key)
+  expect(state.issues).toEqual([])
+})
+
+test('При 409 обновляет остатки, показывает уведомление и возвращает в корзину', async ({ page }) => {
+  const state = await setup(page)
+  await goToCheckout(page)
+  await fillCheckout(page)
+  state.stock = 0
+  state.failOrder = 409
+  await page.getByRole('button', { name: 'Оформить заказ' }).click()
+  await expect(page).toHaveURL(/#\/cart/)
+  await expect(page.getByText(/Часть товаров уже закончилась/)).toBeVisible()
+  await expect(page.getByText('Нет в наличии')).toBeVisible()
+  expect(state.orders).toHaveLength(1)
+  expect(state.orders[0].key).toMatch(/^[0-9a-f-]{36}$/)
   expect(state.issues).toEqual([])
 })
 

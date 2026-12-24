@@ -11,18 +11,29 @@ const emptyOrder = {
 }
 
 export function initialState() {
-  return { ...emptyOrder, ...readStore(), ready: false, error: false, retry: 0 }
+  return { ...emptyOrder, ...readStore(), ready: false, error: false, retry: 0, refresh: 0 }
 }
 
 export function reducer(state, action) {
   const { cart } = state
   switch (action.type) {
-    case 'loaded':
-      return { ...state, ...restore(cart, action.products), filters: action.filters, ready: true }
+    case 'loaded': {
+      const restored = restore(cart, action.products)
+      const notice = [...new Set([state.notice, restored.notice].filter(Boolean))].join(' ')
+      return {
+        ...state,
+        ...restored,
+        notice,
+        filters: action.filters,
+        ready: true,
+      }
+    }
     case 'failed':
       return { ...state, error: true }
     case 'retry':
       return { ...state, error: false, retry: state.retry + 1 }
+    case 'refresh':
+      return { ...state, error: false, refresh: state.refresh + 1, notice: action.notice ?? state.notice }
     case 'notice':
       return { ...state, notice: action.text }
     case 'toggle': {

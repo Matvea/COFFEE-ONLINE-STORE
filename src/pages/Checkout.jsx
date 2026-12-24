@@ -1,4 +1,4 @@
-import { startTransition, useState } from 'react'
+import { startTransition, useRef, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { deliveries, payments, promoCodes } from '../config/shop'
 import { submitOrder } from '../api/orders'
@@ -119,10 +119,16 @@ export default function Checkout() {
   const [code, setCode] = useState('')
   const [delivery, setDelivery] = useState(deliveries[0])
   const [payment, setPayment] = useState(payments[0])
+  const requestKey = useRef(null)
   const selected = chosen(cart)
   const amounts = totals(selected, split, delivery, code)
 
+  function resetKey() {
+    requestKey.current = null
+  }
+
   function setPromo(next) {
+    resetKey()
     const reset = totals(selected, split, delivery, next).subtotal < delivery.minimum
     if (reset) setDelivery(deliveries[0])
     setCode(next)
@@ -157,27 +163,41 @@ export default function Checkout() {
       courier,
     } = data
     setBusy(true)
+    const idempotencyKey = requestKey.current ?? (requestKey.current = crypto.randomUUID())
     try {
-      await submitOrder({
-        customer: { firstName, lastName, phone: phone.replace(/[^+0-9]/g, ''), email },
-        address: { city, street, house, flat, intercom, entrance, floor, courier },
-        comment,
-        items: selected.map(selection),
-        split,
-        delivery: delivery.id,
-        payment: payment.id,
-        gift: orderGift,
-        promoCode: code,
-        consent: agreed,
-      })
+      await submitOrder(
+        {
+          customer: { firstName, lastName, phone: phone.replace(/[^+0-9]/g, ''), email },
+          address: { city, street, house, flat, intercom, entrance, floor, courier },
+          comment,
+          items: selected.map(selection),
+          split,
+          delivery: delivery.id,
+          payment: payment.id,
+          gift: orderGift,
+          promoCode: code,
+          consent: agreed,
+        },
+        idempotencyKey,
+      )
       // Обновление корзины и переход должны произойти вместе, иначе сработает защита /checkout.
       startTransition(() => {
         dispatch({ type: 'ordered', keys: selected.map(key) })
         navigate('/success', { replace: true })
       })
-    } catch {
+    } catch (error) {
       setBusy(false)
-      setErrors({ submit: 'Не удалось оформить заказ. Попробуйте ещё раз.' })
+      if (error?.status === 409) {
+        requestKey.current = null
+        dispatch({
+          type: 'refresh',
+          notice:
+            'Часть товаров уже закончилась. Мы обновили корзину — измените заказ и попробуйте снова.',
+        })
+        setErrors({ submit: 'Часть товаров уже закончилась. Проверьте состав заказа.' })
+      } else {
+        setErrors({ submit: 'Не удалось оформить заказ. Попробуйте ещё раз.' })
+      }
     }
   }
 
@@ -189,6 +209,7 @@ export default function Checkout() {
         noValidate
         onSubmit={submit}
         onInput={(e) => {
+          resetKey()
           const name = e.target.name
           if (errors[name]) setErrors({ ...errors, [name]: '' })
         }}
@@ -234,7 +255,10 @@ export default function Checkout() {
             name="delivery"
             options={deliveries}
             value={delivery}
-            onChange={setDelivery}
+            onChange={(option) => {
+              resetKey()
+              setDelivery(option)
+            }}
             subtotal={amounts.subtotal}
           />
           <Choices
@@ -242,13 +266,17 @@ export default function Checkout() {
             name="payment"
             options={payments}
             value={payment}
-            onChange={setPayment}
+            onChange={(option) => {
+              resetKey()
+              setPayment(option)
+            }}
           />
         </div>
         <Summary
           totals={amounts}
           agreed={agreed}
           onAgree={(value) => {
+            resetKey()
             setAgreed(value)
             setErrors({ ...errors, agreed: '' })
           }}

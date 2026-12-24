@@ -1,0 +1,19 @@
+{
+  "name": "tatte-api",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "start": "node --env-file=.env server.js",
+    "dev": "node --env-file=.env --watch server.js",
+    "db:setup": "node --env-file=.env scripts/setup-db.mjs",
+    "db:import": "node --env-file=.env scripts/import-inventory.mjs",
+    "check": "node --env-file=.env check.js",
+    "test": "node --test tests/*.test.js"
+  },
+  "dependencies": {
+    "cors": "^2.8.5",
+    "express": "^5.1.0",
+    "mssql": "^11.0.1"
+  }
+}
