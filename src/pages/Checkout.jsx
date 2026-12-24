@@ -7,11 +7,12 @@ import { chosen, key } from '../store/cart'
 import { selection } from '../store/storage'
 import { totals } from '../utils/order'
 import { validate } from '../utils/validation'
+import PhoneInput from '../components/PhoneInput'
 import Summary from '../components/Summary'
 import s from './Checkout.module.css'
 
 function Field({ name, label, type = 'text', error, multiline }) {
-  const Control = multiline ? 'textarea' : 'input'
+  const Control = multiline ? 'textarea' : type === 'tel' ? PhoneInput : 'input'
   return (
     <label className={multiline ? s.wide : s.field}>
       <Control
