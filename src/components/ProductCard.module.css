@@ -1,0 +1,159 @@
+.card {
+  border-radius: var(--radius);
+  background: #fff;
+  flex-direction: column;
+  min-width: 0;
+  display: flex;
+  overflow: hidden;
+}
+.top {
+  padding: 24px 24px 0;
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1;
+}
+.meta,
+.name,
+.meters,
+.meters > div > div,
+.stock {
+  justify-content: space-between;
+  align-items: center;
+  display: flex;
+}
+.meta {
+  gap: 4px;
+  margin-bottom: 8px;
+}
+.meta span,
+.process {
+  color: var(--muted);
+  text-transform: lowercase;
+  margin-right: auto;
+}
+.meta img {
+  margin-left: 4px;
+}
+.name {
+  align-items: flex-start;
+  gap: 8px;
+  min-height: 44px;
+}
+.name > div {
+  justify-items: end;
+  gap: 3px;
+  display: grid;
+}
+.name span {
+  text-transform: uppercase;
+  color: #fff;
+  background: var(--accent);
+  white-space: nowrap;
+  border-radius: 8px;
+  padding: 4px 8px;
+  font-size: 14px;
+}
+.name [data-flag='is_bestseller'] {
+  background: var(--ink);
+}
+.name [data-flag='is_sale'] {
+  background: var(--muted);
+}
+.card:hover h3 {
+  color: var(--accent);
+}
+.process {
+  margin-top: 8px;
+}
+.detail {
+  text-align: center;
+  gap: 16px;
+  margin-top: auto;
+  padding-inline: 16px;
+  font-size: 16px;
+  line-height: 1;
+  display: grid;
+}
+.photo {
+  margin: auto;
+  position: relative;
+}
+.photo > img {
+  object-fit: contain;
+}
+.score {
+  color: #fff;
+  background:
+    url(../../design/assets/2af09a4358eb0400.svg) 2.23px 3.73px no-repeat,
+    url(../../design/assets/a96cd5ddc400183f.svg) 42.67px 45.87px no-repeat,
+    url(../../design/assets/6a77f22a2c032a9b.svg) 50% no-repeat,
+    url(../../design/assets/56f416e0d813337d.svg) 50% no-repeat,
+    url(../../design/assets/215c71b944f0df76.svg) 50% no-repeat;
+  place-items: center;
+  width: 64px;
+  height: 64px;
+  font-size: 18px;
+  font-weight: 400;
+  display: grid;
+  position: absolute;
+  bottom: 0;
+  right: 0;
+}
+.meters {
+  text-transform: uppercase;
+  gap: 28px;
+  font-size: 14px;
+  font-weight: 600;
+}
+.meters > div {
+  flex: 1;
+}
+.meters > div > div {
+  margin-top: 8px;
+}
+.stock {
+  color: var(--secondary);
+  height: 24px;
+  padding: 0 16px;
+  font-size: 13px;
+}
+.actions {
+  grid-template-columns: 2fr 1fr 1fr;
+  height: 44px;
+  display: grid;
+}
+.actions > div {
+  background: var(--light);
+  border-radius: 0;
+}
+.actions > button {
+  border: solid var(--light);
+  border-width: 1px 0 0 1px;
+  justify-content: center;
+  align-items: center;
+  gap: 8px;
+  display: flex;
+}
+.actions > button:first-child {
+  background: var(--ink);
+  color: #fff;
+  border: none;
+  font-size: 16px;
+  font-weight: 600;
+}
+.actions > button:disabled {
+  opacity: 0.55;
+}
+.actions > button:first-child:enabled:hover {
+  background: var(--accent);
+}
+.actions s {
+  color: var(--muted);
+  font-size: 14px;
+  font-weight: 400;
+}
+@media (width<=1200px) {
+  .top {
+    padding: 20px 16px 0;
+  }
+}

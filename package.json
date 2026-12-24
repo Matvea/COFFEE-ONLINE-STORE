@@ -7,15 +7,20 @@
     "dev": "vite",
     "build": "vite build",
     "lint": "eslint .",
-    "preview": "vite preview"
+    "preview": "vite preview",
+    "test": "node --test tests/cart.test.js",
+    "test:e2e": "playwright test"
   },
   "dependencies": {
+    "@fontsource-variable/open-sans": "^5.3.1",
+    "@fontsource/unbounded": "^5.3.1",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
     "react-router-dom": "^7.18.8"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",
+    "@playwright/test": "^1.66.1",
     "@types/react": "^19.3.4",
     "@types/react-dom": "^19.3.0",
     "@vitejs/plugin-react": "^6.3.1",
@@ -24,6 +29,7 @@
     "eslint-plugin-react-refresh": "^0.5.8",
     "gh-pages": "^6.3.0",
     "globals": "^17.15.0",
+    "prettier": "^3.10.3",
     "vite": "^8.4.5"
   }
 }

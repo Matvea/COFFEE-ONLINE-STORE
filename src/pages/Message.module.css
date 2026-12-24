@@ -1,0 +1,12 @@
+.empty p,
+.success p {
+  margin: var(--gap) 0 var(--section);
+}
+@media (width>=1001px) {
+  .empty {
+    min-height: 716px;
+  }
+  main.success {
+    min-height: 700px;
+  }
+}

@@ -1,0 +1,228 @@
+.heading,
+.heading button,
+.info,
+.delivery label,
+.all,
+.actions,
+.actions button,
+.price,
+.price > div {
+  align-items: center;
+  gap: 16px;
+  display: flex;
+}
+.heading {
+  flex-wrap: wrap;
+  justify-content: space-between;
+}
+.heading h2 span {
+  color: var(--light);
+  white-space: nowrap;
+  margin-left: 10px;
+}
+.heading button {
+  color: var(--muted);
+}
+.heading button span {
+  background: var(--bg);
+  border-radius: 8px;
+  padding: 8px;
+}
+.info {
+  background: var(--bg);
+  color: var(--secondary);
+  border-radius: var(--radius);
+  padding: 16px;
+  line-height: 24px;
+}
+.info img {
+  flex: none;
+}
+.delivery {
+  gap: var(--gap);
+  grid-template-columns: repeat(2, 1fr);
+  display: grid;
+}
+.delivery label {
+  box-shadow: inset 0 0 0 1px var(--light);
+  border-radius: var(--radius);
+  padding: 16px;
+  line-height: 24px;
+}
+.delivery label:has(:checked) {
+  box-shadow: inset 0 0 0 1px var(--accent);
+}
+.delivery input[type='radio'] {
+  border-radius: 50%;
+}
+.delivery input[type='radio']:checked {
+  background: var(--accent);
+  border: 4px solid var(--bg);
+}
+.all {
+  padding-top: var(--gap);
+  box-shadow: inset 0 1px var(--light);
+}
+.line {
+  border-radius: var(--radius);
+  min-height: 144px;
+  box-shadow: inset 0 0 0 1px var(--light);
+  grid-template-columns: 96px minmax(0, 1fr) 264px;
+  grid-template-areas: 'photo title price' 'photo options actions';
+  align-items: center;
+  gap: 24px;
+  padding: 16px;
+  display: grid;
+  position: relative;
+}
+.date {
+  background: #fff;
+  padding: 0 8px;
+  font-size: 14px;
+  line-height: 20px;
+  position: absolute;
+  top: -10px;
+  left: 128px;
+}
+.photo {
+  grid-area: photo;
+  position: relative;
+}
+.photo img {
+  object-fit: contain;
+  width: 100%;
+}
+.photo input[type='checkbox'] {
+  outline: 4px solid #fff;
+  width: 20px;
+  height: 20px;
+  position: absolute;
+  top: 4px;
+  left: 4px;
+}
+.line h3 {
+  grid-area: title;
+}
+.price {
+  grid-area: price;
+  justify-content: space-between;
+}
+.price > h3 {
+  margin-left: auto;
+}
+.price > div {
+  flex-wrap: wrap;
+  justify-content: end;
+  gap: 8px;
+}
+.price > div:first-child {
+  flex-wrap: nowrap;
+  gap: 0;
+}
+.price strong {
+  white-space: nowrap;
+  font-size: 22px;
+}
+.price s {
+  color: var(--muted);
+  font-size: 16px;
+}
+.options {
+  grid-area: options;
+  min-width: 0;
+  margin-right: -140px;
+}
+.line:has(.actions > button:nth-child(3)) .options {
+  margin-right: 0;
+}
+.actions {
+  grid-area: actions;
+  justify-self: end;
+  gap: 8px;
+}
+.actions button {
+  background: var(--bg);
+  text-transform: uppercase;
+  border-radius: 8px;
+  justify-content: center;
+  gap: 8px;
+  min-width: 44px;
+  height: 44px;
+  font-size: 16px;
+  font-weight: 600;
+}
+.actions button:first-child:nth-last-child(3) {
+  padding-inline: 16px;
+}
+.actions button[aria-pressed='false'] img {
+  opacity: 0.45;
+}
+.actions button[aria-pressed='true'] {
+  background: #fff;
+}
+.returnGift {
+  color: var(--accent);
+  justify-self: start;
+}
+@media (width<=1300px) {
+  .line {
+    grid-template-columns: 80px minmax(0, 1fr) auto;
+    grid-template-areas: 'photo title title' 'photo price actions' 'options options options';
+    gap: 16px;
+  }
+  .date {
+    left: 104px;
+  }
+  .options,
+  .price > h3 {
+    margin: 0;
+  }
+}
+@media (width<=1150px) {
+  .line {
+    grid-template-columns: 72px minmax(0, 1fr);
+    grid-template-areas: 'photo title' 'price price' 'options options' 'actions actions';
+  }
+  .date {
+    left: 16px;
+  }
+}
+@media (width<=740px) {
+  .delivery {
+    grid-template-columns: 1fr;
+  }
+  .heading h2 {
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 4px 12px;
+    display: flex;
+  }
+  .heading h2 span {
+    color: var(--muted);
+    margin: 0;
+    font-size: 18px;
+  }
+  .info {
+    align-items: start;
+    gap: 8px;
+    font-size: 16px;
+  }
+  .price {
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .price strong {
+    font-size: 18px;
+  }
+  .actions {
+    flex-wrap: wrap;
+    justify-content: end;
+  }
+  .all {
+    margin-bottom: 8px;
+  }
+  .line {
+    row-gap: 12px;
+    padding: 16px 12px 12px;
+  }
+}

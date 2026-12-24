@@ -1,0 +1,190 @@
+.options,
+.compact {
+  flex-wrap: wrap;
+  min-width: 0;
+  font-size: 14px;
+  line-height: 20px;
+  display: flex;
+}
+.options .select {
+  flex: 1 0 50%;
+}
+.weights {
+  height: 44px;
+  box-shadow: inset 0 1px var(--light);
+  flex: 1 0 100%;
+  align-items: center;
+  gap: 2px;
+  padding: 4px;
+  display: flex;
+}
+.weights span {
+  margin-right: auto;
+  padding-left: 12px;
+}
+.weights button {
+  white-space: nowrap;
+  border-radius: 8px;
+  flex: 0 21%;
+  height: 36px;
+  position: relative;
+}
+.weights button[aria-pressed='true'],
+.weights button:hover:enabled {
+  background: var(--bg);
+}
+.weights sup {
+  color: var(--accent);
+  vertical-align: top;
+  margin-left: 1px;
+  font-size: 10px;
+  line-height: 1;
+}
+.select {
+  border-top: 1px solid var(--light);
+  flex: 1;
+  align-items: center;
+  min-width: 0;
+  height: 44px;
+  display: flex;
+  position: relative;
+}
+.select + .select {
+  border-left: 1px solid var(--light);
+}
+.select select {
+  appearance: none;
+  text-transform: lowercase;
+  border-radius: inherit;
+  width: 100%;
+  height: 100%;
+  padding: 0 32px 0 16px;
+}
+.select img {
+  pointer-events: none;
+  position: absolute;
+  right: 12px;
+}
+.select option {
+  color: var(--ink);
+  text-transform: none;
+  background: #fff;
+}
+@supports (appearance: base-select) {
+  .select select {
+    appearance: base-select;
+  }
+  .select select::picker(select) {
+    appearance: base-select;
+  }
+  .select select {
+    white-space: nowrap;
+    background: 0 0;
+    border: 0;
+    align-items: center;
+    overflow: hidden;
+  }
+  .select select::picker-icon {
+    display: none;
+  }
+  .select option::checkmark {
+    display: none;
+  }
+  .select select::picker(select) {
+    border: 1px solid var(--light);
+    scrollbar-color: var(--accent) var(--light);
+    scrollbar-width: thin;
+    background: #fff;
+    max-height: 176px;
+    margin: 0;
+  }
+  .select option {
+    border-bottom: 1px solid var(--light);
+    cursor: pointer;
+    min-height: 44px;
+    padding: 0 16px;
+  }
+  .select option:is(:hover, :checked, :focus) {
+    background: var(--bg);
+    color: var(--accent);
+  }
+  .select select:open + img {
+    transform: rotate(180deg);
+  }
+}
+.compact {
+  gap: 8px;
+}
+.compact .weights {
+  box-shadow: inset 0 0 0 1px var(--light);
+  border-radius: 8px;
+  flex-wrap: wrap;
+  flex: 0 auto;
+  height: auto;
+}
+.compact .weights button {
+  flex: 1;
+  min-width: max-content;
+  padding-inline: 7px;
+}
+.compact .select {
+  background: var(--bg);
+  border: 0;
+  border-radius: 8px;
+  flex: 0 126px;
+}
+.compact .select:last-child {
+  flex-basis: 144px;
+}
+.compact:has(:disabled) {
+  color: var(--muted);
+}
+.quantity {
+  background: var(--bg);
+  border-radius: 8px;
+  justify-content: center;
+  align-items: center;
+  height: 44px;
+  font-size: 18px;
+  display: flex;
+}
+.quantity button {
+  place-items: center;
+  width: 40px;
+  height: 44px;
+  display: grid;
+}
+.quantity button:disabled {
+  opacity: 0.3;
+}
+.quantity strong {
+  text-align: center;
+  min-width: 32px;
+  font-weight: 600;
+}
+@media (width<=500px) {
+  .compact .select,
+  .compact .select:last-child {
+    flex: 110px;
+  }
+  .compact .weights {
+    flex-basis: 100%;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    display: grid;
+  }
+  .compact .weights button:only-child {
+    grid-column: 1/-1;
+  }
+  .compact .select {
+    min-width: 118px;
+  }
+  .select select {
+    padding: 0 22px 0 8px;
+  }
+  .select img {
+    right: 5px;
+  }
+  .weights span {
+    padding-left: 4px;
+  }
+}
