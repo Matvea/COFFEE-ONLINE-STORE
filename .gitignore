@@ -1,16 +1,32 @@
-# Dependencies
+# Зависимости
 node_modules/
 
-# Build
+# Макеты, описания Figma и скриншоты хранятся локально.
+# Логотип и иконки нужны приложению и тестам.
+/design/*
+!/design/assets/
+
+# Отчёты и временные файлы тестов
+test-results/
+playwright-report/
+blob-report/
+playwright/.cache/
+coverage/
+
+# Сборка и кеш инструментов
 dist/
 dist-ssr/
+.vite/
+.vite-temp/
+.eslintcache
+*.tsbuildinfo
 
-# Environment variables
+# Переменные окружения
 .env
 .env.*
 !.env.example
 
-# Logs
+# Журналы
 logs/
 *.log
 npm-debug.log*
@@ -18,15 +34,15 @@ yarn-debug.log*
 yarn-error.log*
 pnpm-debug.log*
 
-# Local files
+# Локальные настройки
 *.local
 
-# Editor
+# Редакторы
 .vscode/*
 !.vscode/extensions.json
 .idea/
 
-# Operating system
+# Системные файлы
 .DS_Store
 Thumbs.db
 *.suo
