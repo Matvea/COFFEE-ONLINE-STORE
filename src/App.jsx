@@ -4,6 +4,7 @@ import { useShop } from './hooks/useShop'
 import { chosen, count } from './store/cart'
 import Catalog from './pages/Catalog'
 import Cart from './pages/Cart'
+import Checkout from './pages/Checkout'
 import Message from './pages/Message'
 
 export default function App() {
@@ -47,7 +48,7 @@ export default function App() {
               canOrder ? (
                 <>
                   <Title>Оформление заказа</Title>
-                  <Message />
+                  <Checkout />
                 </>
               ) : (
                 <Navigate to="/cart" replace />
